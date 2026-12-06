@@ -1,0 +1,40 @@
+# 도메인 2: 복원력 있는 아키텍처 설계 (26%)
+
+"장애가 나도 계속 돌아가나, 부하가 늘어도 버티나"를 묻는 도메인입니다.
+각 섹션 끝의 **관련 오답**을 누르면 그 개념에서 틀린 문제로 가고, 오답 파일에서는 다시 이 섹션으로 돌아옵니다.
+
+- 전체 오답 목록: [오답노트](../wrong-answers/README.md)
+
+## 목차
+1. [확장 가능하고 느슨하게 결합된 아키텍처](#loose-coupling)
+2. [고가용성·내결함성 아키텍처](#high-availability)
+
+---
+
+<a id="loose-coupling"></a>
+## 1. 확장 가능하고 느슨하게 결합된 아키텍처
+
+> 시험 가이드 Task 2.1: Design scalable and loosely coupled architectures
+> 다루는 회차: #6
+
+**시험 가이드 키워드**: SQS(표준·FIFO, 가시성 타임아웃, DLQ), SNS 팬아웃, EventBridge, Step Functions, Lambda, API Gateway, 컨테이너(ECS·Fargate), 캐시, 마이크로서비스
+
+(회차 수업 뒤에 내 말로 정리)
+
+관련 오답: 없음
+
+---
+
+<a id="high-availability"></a>
+## 2. 고가용성·내결함성 아키텍처
+
+> 시험 가이드 Task 2.2: Design highly available and/or fault-tolerant architectures
+> 다루는 회차: #3, #5, #7
+
+**시험 가이드 키워드**: 다중 AZ, Auto Scaling, ELB 상태 확인, Route 53 장애 조치, RDS Multi-AZ, Aurora, DR 전략(백업·복원, 파일럿 라이트, 웜 스탠바이, 액티브-액티브), RPO·RTO
+
+(회차 수업 뒤에 내 말로 정리)
+
+관련 오답: 없음
+
+---
