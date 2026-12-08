@@ -72,3 +72,39 @@
 해설: if / else if 체인. A는 SG 방식.
 </details>
 
+**C02-07.** S3·DynamoDB만 지원하고 라우팅 테이블에 경로로 추가되는 것은? → [개념](../../notes/domain3-high-performing-architectures.md#hp-network)
+- A. 인터페이스 엔드포인트
+- B. NAT 게이트웨이
+- C. 게이트웨이 엔드포인트
+- D. VPC 피어링
+
+<details><summary>정답</summary>
+
+정답: C
+해설: 게이트웨이 엔드포인트 = 라우팅 경로, 무료. 인터페이스 엔드포인트 = 서브넷의 ENI, 유료.
+</details>
+
+**C02-08.** VPC 피어링 설명으로 맞는 것은? → [개념](../../notes/domain3-high-performing-architectures.md#hp-network)
+- A. A↔B, B↔C를 피어링해도 A와 C는 통신할 수 없다
+- B. CIDR이 겹쳐도 연결된다
+- C. 같은 리전끼리만
+- D. 한 피어링으로 수십 개 VPC 연결
+
+<details><summary>정답</summary>
+
+정답: A
+해설: 전이적 라우팅 불가, CIDR 겹침 불가, 다른 리전·계정 가능.
+</details>
+
+**C02-09.** Direct Connect의 특징은? → [개념](../../notes/domain3-high-performing-architectures.md#hp-network)
+- A. 인터넷 위 IPsec, 몇 분 만에 구성
+- B. 기본 암호화
+- C. VPC 수십 개 허브
+- D. 전용 물리 회선, 일정한 성능, 구축에 오래 걸림
+
+<details><summary>정답</summary>
+
+정답: D
+해설: DX는 기본 암호화가 아님(VPN over DX 또는 MACsec).
+</details>
+

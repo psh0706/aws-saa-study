@@ -64,7 +64,14 @@
 
 **시험 가이드 키워드**: CloudFront, Global Accelerator, ELB 종류, Route 53 라우팅 정책, VPC 설계, Transit Gateway, PrivateLink, Direct Connect
 
-(회차 수업 뒤에 내 말로 정리)
+**VPC 연결**
+- 게이트웨이 엔드포인트: S3·DynamoDB, 라우팅 테이블 경로, 무료. NAT 비용 절감. VPC 밖(온프레미스·피어링)에서는 못 씀
+- 인터페이스 엔드포인트(PrivateLink): 내 서브넷에 ENI(사설 IP), 대부분 서비스, 유료. 내 서비스 공개 = 제공자 NLB + 엔드포인트 서비스, 사용자 인터페이스 엔드포인트(CIDR 겹쳐도 OK, 한 방향)
+- VPC 피어링: 1:1, CIDR 겹침 불가, 전이 불가, 다른 리전·계정 가능
+- Transit Gateway: 허브, 수십 개 VPC + VPN·DX, 전이 라우팅
+- Site-to-Site VPN: 인터넷 위 IPsec, 빠르고 저렴, 암호화(VGW/TGW ↔ 고객 게이트웨이)
+- Direct Connect: 전용 회선, 일정한 성능, 구축 몇 주~몇 달, 기본 암호화 아님. 이중화 = DX + VPN 백업 또는 DX 2개(다른 로케이션)
+
 
 관련 오답: 없음
 

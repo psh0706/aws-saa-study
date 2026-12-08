@@ -72,3 +72,39 @@
 해설: 낮은 번호부터 처음 일치 규칙에서 결정.
 </details>
 
+**P02-07.** 프라이빗 EC2들이 매일 수 TB를 같은 리전 S3에 올린다. NAT 처리 비용이 크고 트래픽이 인터넷으로 나가지 않아야 한다. 가장 비용 효율적인 방법은? → [개념](../../notes/domain3-high-performing-architectures.md#hp-network)
+- A. AZ마다 NAT 추가
+- B. S3 게이트웨이 엔드포인트를 만들어 프라이빗 라우팅 테이블에 연결
+- C. EC2를 퍼블릭으로
+- D. Direct Connect
+
+<details><summary>정답</summary>
+
+정답: B
+해설: 게이트웨이 엔드포인트는 무료, NAT를 안 거침.
+</details>
+
+**P02-08.** 한 리전에 VPC 30개가 서로 다 통신하고 온프레미스와도 연결. 관리 최소? → [개념](../../notes/domain3-high-performing-architectures.md#hp-network)
+- A. 모든 쌍 피어링
+- B. VPC마다 VPN
+- C. 모든 VPC에 게이트웨이 엔드포인트
+- D. Transit Gateway에 VPC와 온프레미스 VPN 연결
+
+<details><summary>정답</summary>
+
+정답: D
+해설: 허브 앤 스포크, 전이적 라우팅.
+</details>
+
+**P02-09.** 2주 뒤부터 온프레미스와 VPC 사이 암호화 통신, 저예산, 트래픽 적음. 방법은? → [개념](../../notes/domain3-high-performing-architectures.md#hp-network)
+- A. Site-to-Site VPN
+- B. Direct Connect
+- C. VPC 피어링
+- D. 퍼블릭 IP + 보안 그룹
+
+<details><summary>정답</summary>
+
+정답: A
+해설: 빨리 + 싸게 + 암호화 = VPN.
+</details>
+

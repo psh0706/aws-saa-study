@@ -20,9 +20,28 @@
 
 **시험 가이드 키워드**: IAM 사용자·그룹·역할·정책, 정책 평가 로직, STS·역할 위임, 페더레이션, IAM Identity Center, Organizations·SCP, Control Tower, 최소 권한, MFA
 
-(회차 수업 뒤에 내 말로 정리)
+**정책 평가**
+- 기본 거부 → 명시적 Deny 하나라도 있으면 거부 → SCP ∩ 권한 경계 ∩ (자격 증명 정책 또는 리소스 정책) 모두 통과해야 허용
+- 권한 경계·SCP는 권한을 주지 않는 상한선(교집합). 위임 + 권한 상승 방지 = 권한 경계
+- `Principal`은 리소스 기반 정책(버킷·KMS 키·SQS·역할 신뢰 정책)에만
+- 같은 계정: 자격 증명 정책 또는 리소스 정책 하나면 OK / 교차 계정: 양쪽 모두 허용
+- 자주 쓰는 Condition: `aws:MultiFactorAuthPresent`, `aws:SourceIp`, `aws:RequestedRegion`, `aws:PrincipalOrgID`
+- '못 하게'(예방) = Deny 정책·SCP / '찾아내기'(탐지) = CloudTrail·Config
 
-관련 오답: 없음
+**역할·STS·페더레이션**
+- 역할 = 장기 자격 증명 없음, AssumeRole 시 STS가 임시 자격 증명(세션 토큰 포함, 만료) 발급
+- 신뢰 정책 = 누가 맡나 / 권한 정책 = 무엇을 하나
+- EC2 = 인스턴스 프로파일, Lambda = 실행 역할. 코드·환경 변수에 액세스 키는 오답
+- 서드파티 접근 = 교차 계정 역할 + External ID(혼동된 대리인 방지)
+- 직원 + 여러 계정 = IAM Identity Center(권한 세트) / 앱 고객 = Cognito(사용자 풀 = 로그인, 자격 증명 풀 = 임시 AWS 자격 증명)
+
+**Organizations·SCP·Control Tower**
+- 다중 계정 이유: 사고 격리, 비용 구분, 한도 분리. 통합 결제 = 사용량 합산 할인, RI·SP 공유
+- SCP: OU·계정에 붙는 상한선, 상속(교집합), 멤버 계정 루트까지 제한, 관리 계정만 예외. '계정 관리자도 우회 불가' = SCP
+- Control Tower: 랜딩 존 자동 구성, Account Factory, 가드레일(예방 = SCP, 탐지 = Config)
+
+
+관련 오답: [Principal은 리소스 기반 정책에만](../wrong-answers/2026-12-08-d1-principal-resource-policy.md), [권한 위임 + 권한 상승 방지 = 권한 경계](../wrong-answers/2026-12-08-d1-permission-boundary-delegation.md), [직원 + 여러 계정 = Identity Center, 앱 고객 = Cognito](../wrong-answers/2026-12-08-d1-identity-center-vs-cognito.md), [SCP는 관리 계정만 예외, 멤버 루트도 막는다](../wrong-answers/2026-12-08-d1-scp-management-account.md), [Control Tower 가드레일: 예방 = SCP, 탐지 = Config](../wrong-answers/2026-12-08-d1-control-tower-detective-config.md)
 
 ---
 
@@ -34,9 +53,24 @@
 
 **시험 가이드 키워드**: VPC·서브넷, 보안 그룹 vs NACL, 라우팅, NAT 게이트웨이, VPC 엔드포인트, WAF, Shield, GuardDuty, Cognito, Secrets Manager, 외부 연결(VPN, Direct Connect)
 
-(회차 수업 뒤에 내 말로 정리)
+**VPC 기본**
+- VPC = 리전 단위 사설 네트워크(CIDR, 예 10.0.0.0/16). 서브넷 = AZ 하나에만 속함, 서브넷마다 IP 5개 예약
+- 퍼블릭/프라이빗 차이 = 라우팅 테이블에 `0.0.0.0/0 → IGW` 경로 유무
+- 인터넷 통신 3조건: IGW 경로 + 퍼블릭 IP/EIP + SG·NACL 허용
+- NAT 게이트웨이: 퍼블릭 서브넷에 두고 프라이빗의 `0.0.0.0/0 → NAT`. 나가기만 가능. AZ 단위라 AZ마다 하나. IPv6 나가기 전용 = 송신 전용 IGW
 
-관련 오답: 없음
+**보안 그룹 vs NACL** (방향은 서버 기준: 인바운드 = 서버로 들어옴)
+
+| | 보안 그룹 | NACL |
+|---|---|---|
+| 위치 | ENI(인스턴스) | 서브넷 |
+| 상태 | stateful(응답 자동 허용) | stateless(응답용 임시 포트 1024-65535 따로 허용) |
+| 규칙 | 허용만 | 허용 + 거부 |
+| 평가 | 전부 보고 하나라도 허용 | 낮은 번호부터 첫 일치 |
+- 특정 IP 차단 = NACL. SG 소스로 다른 SG 참조 → Auto Scaling에도 자동 적용
+
+
+관련 오답: [NAT 게이트웨이는 퍼블릭 서브넷에](../wrong-answers/2026-12-08-d1-nat-in-public-subnet.md)
 
 ---
 

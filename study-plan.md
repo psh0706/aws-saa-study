@@ -3,16 +3,16 @@
 월·화·목·토 3시간. 매 회차는 **개념 설명 → 개념확인문제 → 실전문제 → 오답 정리** 순서입니다. 1~7회차에서 DVA와 겹치는 서비스(#1, #4, #5, #6)는 개발자 시험까지 염두에 두고 기초를 확실히 합니다.
 
 ## #1회차 · 12/07(월): IAM 심화 + 진단 퀴즈 → [기록](daily/2026-12-07-s01.md)
-- [ ] 개념: SAA 구성, 진단 퀴즈, IAM 정책 평가, 역할·STS, Organizations SCP
-- [ ] 개념확인문제
-- [ ] 실전문제
-- [ ] 오답 정리
+- [x] 개념: SAA 구성, 진단 퀴즈, IAM 정책 평가, 역할·STS, Organizations SCP
+- [x] 개념확인문제
+- [x] 실전문제
+- [x] 오답 정리
 
 ## #2회차 · 12/08(화): VPC 설계 → [기록](daily/2026-12-08-s02.md)
-- [ ] 개념: 서브넷, NAT, SG vs NACL, VPC 엔드포인트, 피어링·Transit Gateway, VPN·Direct Connect
-- [ ] 개념확인문제
-- [ ] 실전문제
-- [ ] 오답 정리
+- [x] 개념: 서브넷, NAT, SG vs NACL, VPC 엔드포인트, 피어링·Transit Gateway, VPN·Direct Connect
+- [x] 개념확인문제
+- [x] 실전문제
+- [x] 오답 정리
 
 ## #3회차 · 12/10(목): EC2·Auto Scaling·ELB·Route 53 → [기록](daily/2026-12-10-s03.md)
 - [ ] 개념: EC2 구매 옵션, Auto Scaling, ALB·NLB·GWLB, Route 53 라우팅 정책
