@@ -6,7 +6,7 @@
 |---|---|
 | #1 | [s01-iam.md](s01-iam.md) |
 | #2 | [s02-vpc.md](s02-vpc.md) |
-| #3 | EC2·Auto Scaling·ELB·Route 53 (예정) |
+| #3 | [s03-ec2-elb-route53.md](s03-ec2-elb-route53.md) |
 | #4 | S3·EBS·EFS·FSx (예정) |
 | #5 | RDS·Aurora·DynamoDB·ElastiCache (예정) |
 | #6 | SQS·SNS·Lambda·API Gateway·KMS (예정) |

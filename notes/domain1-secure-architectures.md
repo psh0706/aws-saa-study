@@ -67,10 +67,11 @@
 | 상태 | stateful(응답 자동 허용) | stateless(응답용 임시 포트 1024-65535 따로 허용) |
 | 규칙 | 허용만 | 허용 + 거부 |
 | 평가 | 전부 보고 하나라도 허용 | 낮은 번호부터 첫 일치 |
+- 방향 공식: 내가(이 서버가) 먼저 걸면 아웃바운드, 남이 걸어오면 인바운드. 포트는 받는 쪽 문 번호. EC2 → 외부 API 443 = SG 아웃바운드 443
 - 특정 IP 차단 = NACL. SG 소스로 다른 SG 참조 → Auto Scaling에도 자동 적용
 
 
-관련 오답: [NAT 게이트웨이는 퍼블릭 서브넷에](../wrong-answers/2026-12-08-d1-nat-in-public-subnet.md)
+관련 오답: [NAT 게이트웨이는 퍼블릭 서브넷에](../wrong-answers/2026-12-08-d1-nat-in-public-subnet.md), [내가 걸면 아웃바운드: EC2 → 외부 API 443](../wrong-answers/2026-12-10-d1-sg-outbound-direction.md)
 
 ---
 

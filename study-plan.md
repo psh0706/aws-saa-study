@@ -15,10 +15,10 @@
 - [x] 오답 정리
 
 ## #3회차 · 12/10(목): EC2·Auto Scaling·ELB·Route 53 → [기록](daily/2026-12-10-s03.md)
-- [ ] 개념: EC2 구매 옵션, Auto Scaling, ALB·NLB·GWLB, Route 53 라우팅 정책
-- [ ] 개념확인문제
-- [ ] 실전문제
-- [ ] 오답 정리
+- [x] 개념: EC2 구매 옵션, Auto Scaling, ALB·NLB·GWLB, Route 53 라우팅 정책
+- [x] 개념확인문제
+- [x] 실전문제
+- [x] 오답 정리
 
 ## #4회차 · 12/12(토): S3·EBS·EFS·FSx → [기록](daily/2026-12-12-s04.md)
 - [ ] 개념: S3(클래스, 수명 주기, 복제, 암호화, presigned URL), EBS·EFS·FSx, Storage Gateway
