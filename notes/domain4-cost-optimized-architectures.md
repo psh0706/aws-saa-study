@@ -21,7 +21,24 @@
 
 **시험 가이드 키워드**: S3 스토리지 클래스·수명 주기·Intelligent-Tiering, EBS 유형 선택, 백업 보존 정책, Storage Gateway
 
-(회차 수업 뒤에 내 말로 정리)
+**S3 스토리지 클래스** (자주 꺼낼수록 저장비↑ 꺼내는 비용↓, 내구성은 모두 11 nines)
+
+| 클래스 | 언제 | 꺼내는 속도 | 최소 보관 |
+|---|---|---|---|
+| Standard | 자주 접근 | 밀리초 | 없음 |
+| Intelligent-Tiering | 접근 패턴 모름·바뀜 | 밀리초(기본 계층) | 없음 |
+| Standard-IA | 가끔, 꺼낼 땐 바로 | 밀리초 | 30일 |
+| One Zone-IA | 가끔 + 재생성 가능(AZ 1개) | 밀리초 | 30일 |
+| Glacier Instant Retrieval | 분기 1회쯤, 바로 | 밀리초 | 90일 |
+| Glacier Flexible Retrieval | 몇 분~몇 시간 OK | 1-5분 ~ 12시간 | 90일 |
+| Glacier Deep Archive | 규정 장기 보관, 최저가 | 12 ~ 48시간 | 180일 |
+- Standard vs Intelligent-Tiering = 고정 요금제 vs 사용량 보고 자동 할인 요금제(소액 모니터링 요금, 검색 요금 없음). 자주 쓰는 게 확실하면 Standard
+- Intelligent-Tiering의 '계층' = 클래스 안의 가격 칸(건물 안 층). 30일 안 읽으면 드문 접근, 90일이면 아카이브 즉시 접근, 읽으면 복귀. 속도는 모두 밀리초
+- IA = 꺼낼 때 검색 요금. One Zone-IA = 썸네일·변환본·두 번째 사본처럼 잃어도 다시 만들 수 있는 것만
+- Glacier Flexible·Deep Archive = 바로 다운로드 불가, 복원 요청 후 대기(시간 = 복원 대기 시간)
+- 최소 보관 기간 = 최소 요금 기간(계약 같은 것). 언제든 꺼내거나 지울 수 있지만 남은 일수도 청구 → 금방 지울 임시 파일을 IA·Glacier에 넣는 건 함정
+
+**수명 주기 규칙**: 전환(N일 후 다른 클래스) + 만료(N일 후 삭제, 이전 버전, 미완료 멀티파트). 접두사·태그로 대상 지정. Standard → IA는 최소 30일 후. 날짜 기준 한 방향(읽으면 올려주는 건 Intelligent-Tiering)
 
 관련 오답: 없음
 

@@ -21,10 +21,10 @@
 - [x] 오답 정리
 
 ## #4회차 · 12/12(토): S3·EBS·EFS·FSx → [기록](daily/2026-12-12-s04.md)
-- [ ] 개념: S3(클래스, 수명 주기, 복제, 암호화, presigned URL), EBS·EFS·FSx, Storage Gateway
-- [ ] 개념확인문제
-- [ ] 실전문제
-- [ ] 오답 정리
+- [x] 개념: S3(클래스, 수명 주기, 복제, 암호화, presigned URL), EBS·EFS·FSx, Storage Gateway
+- [x] 개념확인문제
+- [x] 실전문제
+- [x] 오답 정리
 
 ## #5회차 · 12/14(월): RDS·Aurora·DynamoDB·ElastiCache → [기록](daily/2026-12-14-s05.md)
 - [ ] 개념: RDS Multi-AZ vs 읽기 복제본, Aurora, DynamoDB(키, GSI, DAX, Global Tables), ElastiCache

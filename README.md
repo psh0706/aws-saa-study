@@ -49,7 +49,7 @@ aws-saa-study/
 | #1 | 12/07 (월) | IAM 심화 + 진단 퀴즈 | ☑ [기록](daily/2026-12-07-s01.md) |
 | #2 | 12/08 (화) | VPC 설계 | ☑ [기록](daily/2026-12-08-s02.md) |
 | #3 | 12/10 (목) | EC2·Auto Scaling·ELB·Route 53 | ☑ [기록](daily/2026-12-10-s03.md) |
-| #4 | 12/12 (토) | S3·EBS·EFS·FSx | ☐ [기록](daily/2026-12-12-s04.md) |
+| #4 | 12/12 (토) | S3·EBS·EFS·FSx | ☑ [기록](daily/2026-12-12-s04.md) |
 | #5 | 12/14 (월) | RDS·Aurora·DynamoDB·ElastiCache | ☐ [기록](daily/2026-12-14-s05.md) |
 | #6 | 12/15 (화) | SQS·SNS·Lambda·API Gateway·KMS | ☐ [기록](daily/2026-12-15-s06.md) |
 | #7 | 12/17 (목) | 보안·DR·마이그레이션·비용 | ☐ [기록](daily/2026-12-17-s07.md) |

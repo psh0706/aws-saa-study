@@ -22,9 +22,37 @@
 
 **시험 가이드 키워드**: S3(멀티파트 업로드, Transfer Acceleration), EBS 볼륨 유형(gp3, io2), EFS, FSx(Windows, Lustre), 인스턴스 스토어
 
-(회차 수업 뒤에 내 말로 정리)
+**스토리지 3종류**: 블록(디스크, OS가 포맷) = EBS·인스턴스 스토어 / 파일(공유 폴더) = EFS·FSx / 객체(HTTP로 넣고 빼기) = S3
 
-관련 오답: 없음
+**EBS** = 같은 AZ의 EC2 1대에 붙는 네트워크 디스크(AZ에 묶인 외장하드)
+- 중지해도 유지, 종료 시 루트 볼륨은 기본 삭제(DeleteOnTermination)
+- 다른 AZ·리전으로 = 스냅샷(S3에 증분 저장) → 새 볼륨 / 리전은 스냅샷 복사. 암호화 안 된 볼륨 암호화도 스냅샷 복사로
+- Multi-Attach = 같은 AZ 안 여러 EC2, io1/io2만. AZ를 넘는 기능 아님
+
+| 유형 | 언제 |
+|---|---|
+| gp3(범용 SSD, 구 gp2) | 기본·부팅. 용량과 별개로 IOPS·처리량 설정(gp2→gp3 = 비용 절감) |
+| io2 Block Express(프로비저닝 IOPS SSD, 구 io1) | 고성능 DB, 최대 256,000 IOPS, 밀리초 미만 |
+| st1(처리량 HDD) | 빅데이터·로그 순차 처리 |
+| sc1(콜드 HDD) | 가장 저렴, 거의 안 씀 |
+- HDD는 부팅 불가. IOPS = 초당 작은 랜덤 작업 수, 처리량 = 초당 MB. 프로비저닝 = 성능을 미리 정해 예약(일관된 성능 보장)
+
+**인스턴스 스토어**: 호스트에 물리적으로 붙은 디스크, IOPS 최고. 중지·종료·하드웨어 장애 시 소멸 → 캐시·버퍼·임시만
+
+**EFS**: Linux용 관리형 NFS. 여러 AZ의 EC2 수백 대(+ Lambda·ECS) 동시 마운트, 자동 확장·사용량 과금, Standard/IA/Archive + 수명 주기. Windows 불가
+
+**FSx**: Windows File Server = SMB·Active Directory / Lustre = HPC·ML, S3 연동 / NetApp ONTAP = NetApp 이전, NFS+SMB+iSCSI / OpenZFS = ZFS 이전
+
+**하이브리드(온프레미스 ↔ AWS)**
+- Storage Gateway = 온프레미스에 두는 VM·장비. '옮기기'가 아니라 '계속 연결해서 쓰기' + 로컬 캐시. 프로토콜로 가르기:
+  - NFS/SMB → **S3 File Gateway**: 파일 1개 = S3 객체 1개(S3에서 보이고 Athena 분석 가능)
+  - iSCSI → **Volume Gateway**: 블록 디스크라 AWS는 안의 파일을 모름. 저장 모드 = 원본 전체 로컬 + EBS 스냅샷 백업 / 캐시 모드 = 원본 S3 + 자주 쓰는 것만 로컬
+  - VTL → **Tape Gateway**: 실제 테이프(LTO) 대체, 백업 소프트웨어 그대로, 가상 테이프는 S3 → Glacier·Deep Archive
+- **DataSync** = 온라인 대량 이전·주기 동기화(에이전트, NFS/SMB/HDFS → S3·EFS·FSx, 변경분만, 암호화·무결성 검증, 스케줄). 반복 동기화는 무조건 이것
+- **Transfer Family** = 관리형 SFTP/FTPS/FTP 입구, 뒤는 S3·EFS. 저장소가 아니라 접수 창구(파트너 SFTP 업로드)
+- Snow Family = 네트워크가 없거나 너무 느릴 때의 일회성 오프라인 이전(배송 며칠) → #7
+
+관련 오답: [EBS를 다른 AZ로 = 스냅샷 (Multi-Attach는 같은 AZ만)](../wrong-answers/2026-12-12-d3-ebs-multi-attach-same-az.md), [iSCSI = Volume Gateway, 전체 로컬 = 저장 모드](../wrong-answers/2026-12-12-d3-volume-gateway-iscsi.md), [매일 반복 동기화 = DataSync (Snowball은 일회성 오프라인)](../wrong-answers/2026-12-12-d3-datasync-vs-snowball.md)
 
 ---
 
