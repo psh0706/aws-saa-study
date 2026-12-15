@@ -69,6 +69,9 @@
 | 평가 | 전부 보고 하나라도 허용 | 낮은 번호부터 첫 일치 |
 - 방향 공식: 내가(이 서버가) 먼저 걸면 아웃바운드, 남이 걸어오면 인바운드. 포트는 받는 쪽 문 번호. EC2 → 외부 API 443 = SG 아웃바운드 443
 - 특정 IP 차단 = NACL. SG 소스로 다른 SG 참조 → Auto Scaling에도 자동 적용
+- EC2 → RDS = DB 보안 그룹 인바운드 + DB 포트 + 소스 = 앱 SG(예: sg-db 인바운드 3306, 소스 sg-app). SG에선 임시 포트 신경 X
+- 포트 = 그 서비스가 연결을 기다리는 문 번호(여는 건 SG 규칙): SSH 22, HTTP 80, HTTPS 443, MySQL·Aurora MySQL 3306, PostgreSQL 5432, SQL Server 1433, Oracle 1521, Redis 6379, NFS(EFS) 2049
+- HTTPS = HTTP + TLS(구 SSL). SSH는 별개 프로토콜(원격 터미널 접속). 22번 안 열고 EC2 접속 = Systems Manager Session Manager
 
 
 관련 오답: [NAT 게이트웨이는 퍼블릭 서브넷에](../wrong-answers/2026-12-08-d1-nat-in-public-subnet.md), [내가 걸면 아웃바운드: EC2 → 외부 API 443](../wrong-answers/2026-12-10-d1-sg-outbound-direction.md)

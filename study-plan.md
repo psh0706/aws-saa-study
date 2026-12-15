@@ -26,11 +26,11 @@
 - [x] 실전문제
 - [x] 오답 정리
 
-## #5회차 · 12/14(월): RDS·Aurora·DynamoDB·ElastiCache → [기록](daily/2026-12-14-s05.md)
-- [ ] 개념: RDS Multi-AZ vs 읽기 복제본, Aurora, DynamoDB(키, GSI, DAX, Global Tables), ElastiCache
-- [ ] 개념확인문제
-- [ ] 실전문제
-- [ ] 오답 정리
+## #5회차 · 12/14(월)~12/16(수): RDS·Aurora·DynamoDB·ElastiCache → [기록](daily/2026-12-14-s05.md)
+- [x] 개념: RDS Multi-AZ vs 읽기 복제본, Aurora, DynamoDB(키, GSI, DAX, Global Tables), ElastiCache
+- [x] 개념확인문제
+- [x] 실전문제
+- [x] 오답 정리
 
 ## #6회차 · 12/15(화): SQS·SNS·Lambda·API Gateway·KMS → [기록](daily/2026-12-15-s06.md)
 - [ ] 개념: SQS·SNS·EventBridge·Kinesis, Lambda, API Gateway, Step Functions, KMS·Secrets Manager

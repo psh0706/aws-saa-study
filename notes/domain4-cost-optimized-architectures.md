@@ -73,7 +73,11 @@
 
 **시험 가이드 키워드**: DynamoDB 용량 모드, Aurora Serverless, RDS 예약 인스턴스, 캐시로 읽기 비용 줄이기, 백업 보존
 
-(회차 수업 뒤에 내 말로 정리)
+- 들쭉날쭉·예측 불가 관계형 = Aurora Serverless v2(사용한 ACU만큼) / 꾸준한 부하 = RDS·Aurora 예약 인스턴스
+- DynamoDB 용량: 예측 불가·새 서비스 = 온디맨드(요청당 과금) / 예측 가능·꾸준 = 프로비저닝(RCU·WCU) + Auto Scaling(예약 용량으로 추가 할인)
+- 반복 읽기를 캐시로 줄이기: RDS 앞 ElastiCache, DynamoDB 앞 DAX → 더 큰 DB 인스턴스·복제본보다 싸게 읽기 부하 감소
+- 만료 데이터 정리 = DynamoDB TTL(무료 자동 삭제). 분석은 운영 DB 대신 Redshift·Athena로 분리
+- 백업 보존: 자동 백업 1~35일(그 이상은 수동 스냅샷·AWS Backup) → #7
 
 관련 오답: 없음
 

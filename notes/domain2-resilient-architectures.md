@@ -42,6 +42,14 @@
 - S3는 기본 3개 이상 AZ(One Zone-IA만 AZ 1개). 다른 리전 사본·DR = CRR(양쪽 버전 관리)
 - EBS는 AZ 하나에 묶임 → AZ 장애 대비 = 스냅샷(다른 AZ에서 복원, 다른 리전으로 복사). 여러 AZ 공유 파일 = EFS
 
+**#5: DB 고가용성·DR**
+- HA(고가용성) = 한 리전 안 AZ 장애에도 계속 동작 / DR(재해 복구) = 리전 전체 장애에서 복구
+- RDS Multi-AZ = HA용: 다른 AZ 대기, 동기 복제, 자동 장애 조치(같은 DNS 이름), 대기는 읽기 불가. 읽기 분산은 읽기 복제본
+- RDS 리전 DR = 교차 리전 읽기 복제본 → 장애 시 수동 승격. 자동 백업 1~35일 + PITR, 수동 스냅샷은 다른 리전 복사 가능. 복원은 항상 새 인스턴스
+- Aurora HA = 다른 AZ에 Aurora 복제본(자동 승격). 스토리지는 원래 3AZ×6사본
+- Aurora Global Database = 리전 DR(RPO 약 1초, RTO 약 1분), 쓰기는 기본 리전 1곳 / DynamoDB Global Tables = 모든 리전 쓰기(멀티 액티브)
+- DynamoDB·ElastiCache Redis도 Multi-AZ(Redis는 복제본 + 자동 장애 조치, Memcached는 없음)
+
 관련 오답: 없음
 
 ---

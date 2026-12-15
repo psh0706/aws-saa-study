@@ -83,9 +83,49 @@
 
 **시험 가이드 키워드**: RDS·Aurora 읽기 복제본, RDS Proxy, DynamoDB(파티션 키, GSI·LSI, DAX, 온디맨드 vs 프로비저닝), ElastiCache(Redis·Memcached), 목적별 DB
 
-(회차 수업 뒤에 내 말로 정리)
+**RDS** = 관리형 관계형 DB(MySQL·PostgreSQL·MariaDB·Oracle·SQL Server). 패치·백업·장애 조치는 AWS, SSH 불가(OS 접근 필요하면 RDS Custom·EC2)
+- 읽기 복제본 = 읽기 분산. 비동기(복제 지연), 읽기 전용, 최대 15개, 같은 AZ·다른 AZ·다른 리전 OK, 앱이 복제본 엔드포인트로 직접 보냄, RDS에선 수동 승격
+- RDS Proxy = 연결 풀. Lambda 수천 개 'too many connections' → Proxy. 장애 조치 시간 단축, Secrets Manager·IAM 인증 연동
 
-관련 오답: 없음
+**Aurora** = AWS가 만든 MySQL·PostgreSQL 호환 DB
+- 컴퓨팅과 공유 스토리지(클러스터 볼륨) 분리: 3개 AZ에 6개 사본, 용량 자동 확장. 복제본이 같은 스토리지를 봐서 복제 지연이 매우 짧음
+- Writer 1대(1개 AZ) + Aurora 복제본 최대 15대. 복제본 = 읽기 분산 + HA(자동 승격 약 30초). 복제본 개수 자동 증감 = Aurora Auto Scaling
+- 엔드포인트: 클러스터 엔드포인트 = Writer(쓰기) / 리더 엔드포인트 = 복제본에 읽기 자동 분산 / 사용자 지정 = 복제본 묶음. '클러스터'라는 이름에 속지 않기
+- Serverless v2 = 인스턴스 크기를 고르지 않고 ACU 범위 안에서 자동 증감(수직). 예측 불가·간헐적 트래픽
+- Backtrack(Aurora MySQL) = 새 클러스터 없이 제자리 되감기 / PITR 복원 = 새 클러스터 생성 / 클론 = 현재 상태 빠른 복사(테스트용)
+
+**DynamoDB** = 서버리스 NoSQL(키-값·문서), 한 자릿수 밀리초, 리전 안 3개 AZ 자동 복제, 항목 최대 400KB, 키 외 스키마 자유
+- 기본 키 = 파티션 키(사물함 번호) 또는 파티션 키 + 정렬 키(사물함 안 순서). 파티션 키는 값이 다양하게(상태값·날짜처럼 몰리면 핫 파티션)
+- Query = 파티션 키 값으로 바로 찾기 / Scan = 전체 훑기(느리고 비쌈, 필터는 읽은 뒤에 거름)
+- LSI = 파티션 키 그대로 + 다른 정렬 키(같은 서랍 안 다른 정렬), 테이블 생성 때만, 강력한 일관성 가능 / GSI = 다른 파티션 키로 다시 묶기(별도 사물함실), 언제든 추가, 용량 따로, 최종적 일관성. 테이블이 이미 있으면 GSI
+  - 예: Orders(userId + orderDate) → 'u1 주문을 금액순' = LSI(userId + amount), '상품 p7 주문 전부' = GSI(productId)
+- 일관성: 기본 최종적 일관성 읽기, 옵션 강력한 일관성(비용 2배)
+- DAX = DynamoDB 전용 인메모리 캐시, 마이크로초, API 호환이라 코드 변경 거의 없음
+- Global Tables = 여러 리전 멀티 액티브(모든 리전 읽기·쓰기). Aurora Global Database는 쓰기 1개 리전
+- Streams = 변경 기록 → Lambda 트리거 / TTL = 만료 항목 무료 자동 삭제 / PITR 최대 35일
+
+**ElastiCache** = 범용 인메모리 캐시, 서브밀리초. 앱에 캐시 로직을 직접 넣어야 함(DAX와 차이)
+- Redis(Valkey) = 다양한 자료구조(정렬된 집합 = 리더보드), 복제·Multi-AZ 자동 장애 조치, 백업 / Memcached = 단순 키-값, 멀티스레드, 복제·백업 없음
+- 단골: RDS 앞 반복 쿼리 캐시, 세션 저장소(ASG 서버 무상태화, 스티키 세션은 서버 종료 시 세션 소멸), 리더보드
+- 지연 로딩 = 미스 때 DB → 캐시(stale 가능 → TTL) / 라이트 스루 = DB 쓸 때 캐시도 같이(항상 최신, 안 읽는 데이터도 쌓임)
+
+**DB 고르기(키워드 → 서비스)**
+| 키워드 | 서비스 |
+|---|---|
+| 관계형, SQL, JOIN, ACID 트랜잭션, 기존 MySQL 앱 | RDS / Aurora |
+| 키-값, 스키마 유연, 초당 대량 요청·쓰기, 서버리스 | DynamoDB |
+| 인메모리 캐시, 세션, 서브밀리초 | ElastiCache |
+| 그래프: 친구의 친구, 추천, 사기 탐지 | Neptune |
+| MongoDB 호환 | DocumentDB |
+| Cassandra 호환 | Keyspaces |
+| 시계열 지표 | Timestream |
+| 대용량 분석·BI·집계(OLAP) | Redshift |
+| 전문 검색, 로그 분석 | OpenSearch |
+| 내구성 있는 인메모리 주 DB | MemoryDB |
+- '예측 불가·서버리스'는 Aurora Serverless와 DynamoDB 공통 → 결정 키워드는 관계형/MySQL 호환 vs 스키마 유연/초당 대량 쓰기
+- OLTP(짧은 트랜잭션 많이) = RDS·Aurora·DynamoDB / OLAP(무거운 분석) = Redshift
+
+관련 오답: [Aurora 읽기 분산 = 리더 엔드포인트 (클러스터 엔드포인트는 Writer)](../wrong-answers/2026-12-16-d3-aurora-reader-endpoint.md), [스키마 유연 + 초당 대량 쓰기 = DynamoDB (Aurora Serverless 아님)](../wrong-answers/2026-12-16-d3-dynamodb-vs-aurora-serverless.md)
 
 ---
 
