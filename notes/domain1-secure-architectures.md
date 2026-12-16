@@ -41,7 +41,7 @@
 - Control Tower: 랜딩 존 자동 구성, Account Factory, 가드레일(예방 = SCP, 탐지 = Config)
 
 
-관련 오답: [Principal은 리소스 기반 정책에만](../wrong-answers/2026-12-08-d1-principal-resource-policy.md), [권한 위임 + 권한 상승 방지 = 권한 경계](../wrong-answers/2026-12-08-d1-permission-boundary-delegation.md), [직원 + 여러 계정 = Identity Center, 앱 고객 = Cognito](../wrong-answers/2026-12-08-d1-identity-center-vs-cognito.md), [SCP는 관리 계정만 예외, 멤버 루트도 막는다](../wrong-answers/2026-12-08-d1-scp-management-account.md), [Control Tower 가드레일: 예방 = SCP, 탐지 = Config](../wrong-answers/2026-12-08-d1-control-tower-detective-config.md)
+관련 오답: [Principal은 리소스 기반 정책에만](../wrong-answers/2026-12-08-d1-principal-resource-policy.md), [권한 위임 + 권한 상승 방지 = 권한 경계](../wrong-answers/2026-12-08-d1-permission-boundary-delegation.md), [직원 + 여러 계정 = Identity Center, 앱 고객 = Cognito](../wrong-answers/2026-12-08-d1-identity-center-vs-cognito.md), [SCP는 관리 계정만 예외, 멤버 루트도 막는다](../wrong-answers/2026-12-08-d1-scp-management-account.md), [Control Tower 가드레일: 예방 = SCP, 탐지 = Config](../wrong-answers/2026-12-08-d1-control-tower-detective-config.md), [AWS 서비스 간 권한 = IAM 역할 (액세스 키는 어디에 둬도 오답)](../wrong-answers/2026-12-17-d1-lambda-execution-role.md)
 
 ---
 
@@ -74,7 +74,9 @@
 - HTTPS = HTTP + TLS(구 SSL). SSH는 별개 프로토콜(원격 터미널 접속). 22번 안 열고 EC2 접속 = Systems Manager Session Manager
 
 
-관련 오답: [NAT 게이트웨이는 퍼블릭 서브넷에](../wrong-answers/2026-12-08-d1-nat-in-public-subnet.md), [내가 걸면 아웃바운드: EC2 → 외부 API 443](../wrong-answers/2026-12-10-d1-sg-outbound-direction.md)
+- #6: VPC 엔드포인트 = 프라이빗 서브넷에서 인터넷·NAT 없이 AWS 서비스로 가는 내부 통로. 게이트웨이 = S3·DynamoDB 두 개만(라우팅, 무료) / 인터페이스 = 나머지 전부(Secrets Manager, SQS, KMS, SSM…, ENI, 유료)
+
+관련 오답: [NAT 게이트웨이는 퍼블릭 서브넷에](../wrong-answers/2026-12-08-d1-nat-in-public-subnet.md), [내가 걸면 아웃바운드: EC2 → 외부 API 443](../wrong-answers/2026-12-10-d1-sg-outbound-direction.md), [게이트웨이 엔드포인트는 S3·DynamoDB만, 나머지는 인터페이스](../wrong-answers/2026-12-17-d1-interface-vs-gateway-endpoint.md)
 
 ---
 
@@ -102,6 +104,16 @@
 - Presigned URL: 만든 주체 권한으로 서명, 만료(최대 7일), 받는 사람은 AWS 계정 불필요. 비공개 파일 임시 다운로드, 앱 → S3 직접 업로드(PUT)
 - 접근 제어: 퍼블릭 액세스 차단(기본 켜짐), 버킷 정책(리소스 기반, Principal / 교차 계정은 양쪽 허용), ACL은 기본 비활성. 비공개 버킷 + CloudFront = OAC
 - Object Lock(WORM): 거버넌스 모드 = 특별 권한이면 해제 가능 / 규정 준수 모드 = 루트 포함 아무도 기간 내 삭제·단축 불가 / 법적 보존 = 기간 없이 해제 때까지
+
+**#6: KMS·Secrets Manager·ACM**
+- KMS = 키만 보관(데이터 저장 X). 다른 서비스(S3·EBS·RDS·DynamoDB·SQS…)가 키를 빌려 씀. 키는 KMS 밖으로 안 나옴 → Encrypt/Decrypt API로 '대신 해 줘'(4KB 이하), 큰 데이터 = 봉투 암호화(GenerateDataKey로 데이터 키 받아 내 쪽에서 암호화, 암호화된 데이터 키는 데이터 옆에 저장). 모든 사용 CloudTrail 기록
+- 키 종류: AWS 관리형(aws/s3 등, 정책·교체 변경 X, 다른 계정 공유 X) / 고객 관리형(키 정책, 자동 교체, 비활성화, 교차 계정 허용) / AWS 소유(안 보임). 키는 용도·환경·팀별로 여러 개
+- 키 정책 = 리소스 기반 정책. 교차 계정 = 키 정책 + 상대 IAM 양쪽. 암호화된 스냅샷 공유 = 스냅샷 공유 + 키 정책 허용. SSE-KMS 객체 AccessDenied = kms:Decrypt 확인
+- 리전 서비스: 다른 리전 복사 = 그 리전 키로 재암호화. 같은 키 여러 리전 = 멀티 리전 키
+- CloudHSM = 내 VPC의 전용(싱글 테넌트) HSM, 키는 나만(AWS 접근 X, 잃어버리면 끝), HA·백업도 내 몫, PKCS#11·JCE·CNG. KMS = AWS 운영 공용 HSM + 내 정책(은행 대여 금고 vs 집 금고)
+- Secrets Manager = 비밀 저장 + 자동 교체(RDS·Aurora 연동), 항상 KMS 암호화, 리전 복제 / Parameter Store = 설정값 저장(계층 경로, 버전, IAM 경로별 권한), SecureString일 때만 KMS, 표준 무료, 자동 교체 X
+- AWS 밖 비밀(DB 비밀번호·외부 API 키)만 Secrets Manager에. AWS 서비스 권한은 IAM 역할(액세스 키를 Secrets Manager에 넣는 건 오답)
+- ACM = SSL/TLS 인증서 무료 발급 + 자동 갱신, ALB·CloudFront·API Gateway에 붙임
 
 관련 오답: 없음
 

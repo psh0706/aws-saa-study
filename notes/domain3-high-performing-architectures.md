@@ -107,6 +107,7 @@
 **ElastiCache** = 범용 인메모리 캐시, 서브밀리초. 앱에 캐시 로직을 직접 넣어야 함(DAX와 차이)
 - Redis(Valkey) = 다양한 자료구조(정렬된 집합 = 리더보드), 복제·Multi-AZ 자동 장애 조치, 백업 / Memcached = 단순 키-값, 멀티스레드, 복제·백업 없음
 - 단골: RDS 앞 반복 쿼리 캐시, 세션 저장소(ASG 서버 무상태화, 스티키 세션은 서버 종료 시 세션 소멸), 리더보드
+- #6: 실시간 순위·투표 집계를 밀리초로 = Redis(INCR + Sorted Set). '초당 수만 건 수집'에 끌려 Firehose·Athena(초~분 단위 분석) 고르지 않기. 조회 속도 요구부터 보기
 - 지연 로딩 = 미스 때 DB → 캐시(stale 가능 → TTL) / 라이트 스루 = DB 쓸 때 캐시도 같이(항상 최신, 안 읽는 데이터도 쌓임)
 
 **DB 고르기(키워드 → 서비스)**
@@ -125,7 +126,7 @@
 - '예측 불가·서버리스'는 Aurora Serverless와 DynamoDB 공통 → 결정 키워드는 관계형/MySQL 호환 vs 스키마 유연/초당 대량 쓰기
 - OLTP(짧은 트랜잭션 많이) = RDS·Aurora·DynamoDB / OLAP(무거운 분석) = Redshift
 
-관련 오답: [Aurora 읽기 분산 = 리더 엔드포인트 (클러스터 엔드포인트는 Writer)](../wrong-answers/2026-12-16-d3-aurora-reader-endpoint.md), [스키마 유연 + 초당 대량 쓰기 = DynamoDB (Aurora Serverless 아님)](../wrong-answers/2026-12-16-d3-dynamodb-vs-aurora-serverless.md)
+관련 오답: [Aurora 읽기 분산 = 리더 엔드포인트 (클러스터 엔드포인트는 Writer)](../wrong-answers/2026-12-16-d3-aurora-reader-endpoint.md), [스키마 유연 + 초당 대량 쓰기 = DynamoDB (Aurora Serverless 아님)](../wrong-answers/2026-12-16-d3-dynamodb-vs-aurora-serverless.md), [밀리초 순위·집계 = ElastiCache Redis (Firehose·Athena 아님)](../wrong-answers/2026-12-16-d3-realtime-ranking-redis-vs-athena.md)
 
 ---
 
@@ -172,8 +173,21 @@
 
 **시험 가이드 키워드**: Kinesis Data Streams, Data Firehose, Glue, Athena, Lake Formation, EMR, QuickSight, DataSync
 
-(회차 수업 뒤에 내 말로 정리)
+**#6: 스트리밍 수집 (Kinesis·MSK)**
+- SQS가 '상자 하나씩 처리하고 버리기'라면 Kinesis는 '흐르는 데이터를 녹화해 두고 여럿이 각자 돌려 보기'
+- Kinesis Data Streams: 실시간(1초 이내), 샤드 단위 용량(샤드당 쓰기 초당 1MB·1,000건) 또는 온디맨드. 읽어도 안 지워짐, 보관 24시간~365일 → 여러 소비자 각자 + 재처리. 파티션 키별 순서. 소비자는 직접(Lambda, KCL)
+- Amazon Data Firehose: S3·Redshift·OpenSearch·Splunk로 적재, 관리 X, 버퍼라 거의 실시간(수십 초~분), Lambda 변환·Parquet/ORC 변환·압축. 저장·재처리 X
+- Managed Service for Apache Flink = 스트림 실시간 분석(SQL·Flink)
+- Amazon MSK = 관리형 Apache Kafka(토픽 = 스트림, 파티션 = 샤드). 기존 Kafka 그대로. RabbitMQ·ActiveMQ는 Amazon MQ(큐 쪽)
 
-관련 오답: 없음
+| 키워드 | 정답 |
+|---|---|
+| 실시간 대량, 여러 소비자, 재처리, 파티션별 순서 | Kinesis Data Streams |
+| S3·Redshift 적재, 관리 X, 몇 분 OK, 형식 변환 | Data Firehose |
+| 기존 Kafka | MSK |
+| 하나씩 처리 후 삭제 | SQS (Kinesis 아님) |
+| 밀리초 조회·순위 | 수집 서비스가 아니라 ElastiCache Redis ([hp-database](#hp-database)) |
+
+관련 오답: [순서 + 여러 소비자 + 재처리 = Kinesis Data Streams (SQS FIFO 아님)](../wrong-answers/2026-12-17-d3-kinesis-vs-sqs-fifo-replay.md)
 
 ---

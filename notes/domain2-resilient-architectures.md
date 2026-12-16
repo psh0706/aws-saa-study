@@ -19,7 +19,41 @@
 
 **시험 가이드 키워드**: SQS(표준·FIFO, 가시성 타임아웃, DLQ), SNS 팬아웃, EventBridge, Step Functions, Lambda, API Gateway, 컨테이너(ECS·Fargate), 캐시, 마이크로서비스
 
-(회차 수업 뒤에 내 말로 정리)
+**#6: 메시징으로 느슨하게 결합 (SQS·SNS·EventBridge·MQ)**
+- 직접 호출하면 한쪽이 죽거나 느릴 때 같이 실패 → 가운데 '우체통'을 두면 보내는 쪽은 넣기만, 받는 쪽은 자기 속도로
+- SQS = 큐, 1:1, 소비자가 꺼내 가는 pull. 처리 후 삭제. 보관 기본 4일·최대 14일. 관리형이라 여러 AZ에 중복 저장(큐가 죽어 유실될 걱정 X, 유실은 보관 기간 초과·계속 실패·리전 장애)
+  - 가시성 제한 시간(기본 30초): 가져간 메시지를 처리 중 숨김. 처리 시간보다 짧으면 중복 처리 → 늘리기
+  - Standard = 처리량 무제한, 최소 1회(중복 가능), 순서 X / FIFO = 순서 + 정확히 1회, 메시지 그룹 ID별 순서(그룹끼리는 병렬)
+  - DLQ = 여러 번 실패한 메시지 격리. Long polling = 소비자가 묻고 큐가 최대 20초 기다렸다 답함 → 빈 응답·비용 감소. Delay queue = 넣은 직후 숨김
+  - 단골: 웹 티어 → SQS → 워커 ASG, 확장 기준 = 인스턴스당 백로그(밀린 메시지 수)
+- SNS = 토픽, 1:N push(SQS·Lambda·HTTP·이메일·SMS). 저장 안 함. 필터 정책
+  - 팬아웃 = SNS → 서비스(종류)별 SQS 큐. 모두 받음 + 받는 쪽이 다운돼도 큐에 쌓여 유실 X. 같은 서비스의 서버 여러 대는 큐 하나 공유(작업 분산)
+- EventBridge = 이벤트 버스 + 규칙(패턴 매칭). AWS 서비스 이벤트(EC2 상태 변경 등), SaaS 이벤트, 일정(cron), 아카이브·재생
+- Amazon MQ = 기존 RabbitMQ·ActiveMQ(AMQP·MQTT) 그대로 관리형. SQS·SNS는 AWS 전용 API라 코드 수정
+
+**#6: 서버리스 (Lambda·API Gateway·Step Functions·Fargate)**
+- Lambda = 이벤트로 실행(S3, SQS, API Gateway, EventBridge 일정, DynamoDB Streams, Kinesis), 요청 수 + 실행 시간 과금, 최대 15분, 메모리 128MB~10GB(CPU 비례)
+  - 동시성 = 리전 공용 풀(기본 1,000). 예약 동시성 = 이 함수 몫 확보 + 상한(다른 함수가 다 쓰는 것 방지, 하위 DB 연결 수 제한) / 프로비저닝된 동시성 = 미리 데움 → 콜드 스타트 제거
+  - 기본: AWS 쪽 네트워크에서 실행(인터넷 O, 내 VPC 프라이빗 리소스 X). VPC 연결 = 내 서브넷에 ENI(사설 IP만) → RDS 접근 O, 인터넷은 NAT 필요. 파트너가 고정 IP만 허용 = VPC 연결 + NAT 게이트웨이의 탄력적 IP
+  - 실행 환경마다 DB 연결을 따로 열어 폭주 → RDS Proxy
+  - 15분 초과·컨테이너 = ECS Fargate(서버리스 컨테이너, 시간 제한 없음) / Batch. ECS = 컨테이너 관리자, 실행 유형 EC2(서버 내가) vs Fargate(서버 AWS)
+- API Gateway = 서버리스 API의 정문(엔드포인트). 라우팅, 인증(Cognito 사용자 풀·Lambda 권한 부여자·IAM), 스로틀링, API 키 + 사용량 계획, 캐싱, 요청 검증, 스테이지. 비즈니스 로직은 Lambda에
+  - REST API(기능 다, 비쌈) / HTTP API(싸고 단순, JWT) / WebSocket API(양방향 실시간)
+  - ALB도 Lambda 대상 가능하지만 API 키·사용량 계획·WebSocket API 관리는 API Gateway만
+- Cognito 사용자 풀 = 앱 회원 DB + 로그인 서버(가입·MFA·소셜 로그인) + JWT 발급 / 자격 증명 풀 = 로그인 사용자에게 임시 AWS 자격 증명(S3 직접 업로드)
+- Step Functions = 여러 단계 순서·분기·병렬·재시도·보상(취소) 상태 머신. 사람 승인 = 콜백(작업 토큰), Standard 최대 1년 / Express 최대 5분 대량
+
+| 키워드 | 정답 |
+|---|---|
+| 비동기 버퍼, 유실 방지, 워커 자기 속도 | SQS |
+| 순서 + 정확히 1회 | SQS FIFO |
+| 여러 시스템이 각자 받기 + 유실 X | SNS → SQS 팬아웃 |
+| AWS 서비스 이벤트 반응, cron | EventBridge |
+| 기존 RabbitMQ·ActiveMQ | Amazon MQ |
+| 15분 초과 서버리스 | Fargate·Batch |
+| 콜드 스타트 | 프로비저닝된 동시성 |
+| API 키·호출 한도·WebSocket | API Gateway |
+| 단계 조율·재시도·사람 승인 | Step Functions |
 
 관련 오답: 없음
 

@@ -9,5 +9,5 @@
 | #3 | [s03-ec2-elb-route53.md](s03-ec2-elb-route53.md) |
 | #4 | [s04-s3-ebs-efs-fsx.md](s04-s3-ebs-efs-fsx.md) |
 | #5 | [s05-rds-aurora-dynamodb-elasticache.md](s05-rds-aurora-dynamodb-elasticache.md) |
-| #6 | SQS·SNS·Lambda·API Gateway·KMS (예정) |
+| #6 | [s06-messaging-serverless-kms.md](s06-messaging-serverless-kms.md) |
 | #7 | 보안·DR·마이그레이션·비용 (예정) |

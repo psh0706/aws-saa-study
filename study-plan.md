@@ -32,11 +32,11 @@
 - [x] 실전문제
 - [x] 오답 정리
 
-## #6회차 · 12/15(화): SQS·SNS·Lambda·API Gateway·KMS → [기록](daily/2026-12-15-s06.md)
-- [ ] 개념: SQS·SNS·EventBridge·Kinesis, Lambda, API Gateway, Step Functions, KMS·Secrets Manager
-- [ ] 개념확인문제
-- [ ] 실전문제
-- [ ] 오답 정리
+## #6회차 · 12/16(수)~12/17(목): SQS·SNS·Lambda·API Gateway·KMS → [기록](daily/2026-12-15-s06.md)
+- [x] 개념: SQS·SNS·EventBridge·Kinesis, Lambda, API Gateway, Step Functions, KMS·Secrets Manager
+- [x] 개념확인문제
+- [x] 실전문제
+- [x] 오답 정리
 
 ## #7회차 · 12/17(목): 보안·DR·마이그레이션·비용 → [기록](daily/2026-12-17-s07.md)
 - [ ] 개념: WAF·Shield·GuardDuty, DR 4가지 전략, 마이그레이션(DMS, DataSync, Snow), 비용 최적화
