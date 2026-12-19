@@ -38,6 +38,10 @@
 - Glacier Flexible·Deep Archive = 바로 다운로드 불가, 복원 요청 후 대기(시간 = 복원 대기 시간)
 - 최소 보관 기간 = 최소 요금 기간(계약 같은 것). 언제든 꺼내거나 지울 수 있지만 남은 일수도 청구 → 금방 지울 임시 파일을 IA·Glacier에 넣는 건 함정
 
+**#7: EBS·백업 비용**
+- gp2 → gp3: GB당 약 20% 저렴, 기본 3,000 IOPS·125MB/s를 용량과 무관하게, 성능은 따로 추가. Elastic Volumes로 온라인 전환. (gp2는 GB당 3 IOPS라 IOPS 때문에 용량을 사야 했음)
+- 오래된 스냅샷 정리 = Data Lifecycle Manager 또는 AWS Backup 보존 정책. 연결 안 된 EBS·EIP도 요금
+
 **수명 주기 규칙**: 전환(N일 후 다른 클래스) + 만료(N일 후 삭제, 이전 버전, 미완료 멀티파트). 접두사·태그로 대상 지정. Standard → IA는 최소 30일 후. 날짜 기준 한 방향(읽으면 올려주는 건 Intelligent-Tiering)
 
 관련 오답: 없음
@@ -61,6 +65,13 @@
 - 온디맨드 용량 예약: 특정 AZ 용량 보장, 할인 없음, 기간 약정 없음(할인은 SP·RI와 결합)
 - 단골 조합: 기본 부하(baseline) = RI·SP, 급증분(spike) = 온디맨드(중단 불가) 또는 스팟(중단 가능)
 
+**#7: 적정 크기·비용 도구**
+- ASG 혼합 인스턴스 정책 = 기본은 온디맨드(+SP), 늘어나는 부분은 스팟
+- Compute Optimizer = EC2·ASG·EBS·Lambda 메모리·ECS on Fargate 적정 크기 추천
+- Graviton(이름에 g: m7g, c7g) = AWS 자체 ARM CPU, 가격 대비 성능 최대 40%↑, 전력↓. 코드가 ARM에서 돌아가야 함. Lambda·Fargate·RDS·ElastiCache에도
+- Cost Explorer(보기·예측·RI/SP 추천), Budgets(알림 + Budget Actions 자동 조치), Cost Anomaly Detection(급증 감지), 비용 할당 태그(활성화 필요), CUR/Data Exports(가장 상세 → S3·Athena), Trusted Advisor(놀고 있는 리소스)
+- 가끔 실행 = Lambda·EventBridge 스케줄 + Fargate, 개발 서버는 밤·주말에 끄기
+
 관련 오답: 없음
 
 ---
@@ -77,7 +88,7 @@
 - DynamoDB 용량: 예측 불가·새 서비스 = 온디맨드(요청당 과금) / 예측 가능·꾸준 = 프로비저닝(RCU·WCU) + Auto Scaling(예약 용량으로 추가 할인)
 - 반복 읽기를 캐시로 줄이기: RDS 앞 ElastiCache, DynamoDB 앞 DAX → 더 큰 DB 인스턴스·복제본보다 싸게 읽기 부하 감소
 - 만료 데이터 정리 = DynamoDB TTL(무료 자동 삭제). 분석은 운영 DB 대신 Redshift·Athena로 분리
-- 백업 보존: 자동 백업 1~35일(그 이상은 수동 스냅샷·AWS Backup) → #7
+- 백업 보존: 자동 백업 1~35일(그 이상은 수동 스냅샷·AWS Backup 보존 정책)
 
 관련 오답: 없음
 
@@ -91,7 +102,10 @@
 
 **시험 가이드 키워드**: 데이터 전송 요금, NAT 게이트웨이 비용, VPC 게이트웨이 엔드포인트(S3·DynamoDB), CloudFront로 송신 비용 절감, Direct Connect vs VPN
 
-(회차 수업 뒤에 내 말로 정리)
+- 들어오는 데이터 무료, 인터넷으로 나가는 데이터 유료. 같은 AZ 프라이빗 IP = 무료, AZ 간 = 양방향 유료, 리전 간 = 유료 (Multi-AZ 고가용성은 감수, '비용만' 물을 때만 같은 AZ)
+- NAT 게이트웨이 = 시간당 + 처리 GB당. NAT 통해 S3·DynamoDB로 대량 전송 → 게이트웨이 엔드포인트(무료). 인터페이스 엔드포인트는 유료
+- CloudFront = 오리진 송신량 감소 + 전송 단가 저렴
+- 지속 대량 전송 = Direct Connect(GB당 전송 단가 낮음), 급하고 적은 양 = Site-to-Site VPN
 
 관련 오답: 없음
 

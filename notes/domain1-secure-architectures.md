@@ -76,6 +76,19 @@
 
 - #6: VPC 엔드포인트 = 프라이빗 서브넷에서 인터넷·NAT 없이 AWS 서비스로 가는 내부 통로. 게이트웨이 = S3·DynamoDB 두 개만(라우팅, 무료) / 인터페이스 = 나머지 전부(Secrets Manager, SQS, KMS, SSM…, ENI, 유료)
 
+**#7: 보안 서비스 (막는 것 vs 찾는 것)**
+- L3/L4 = IP·포트·연결, L7 = HTTP 내용(URL·헤더·본문)
+- Shield Standard = 무료·자동 L3/L4 DDoS / Shield Advanced = 유료, 24시간 대응팀(SRT), DDoS로 늘어난 확장 비용 보상, CloudFront·Route 53·Global Accelerator·ALB·EIP 보호
+- WAF = L7 규칙 묶음(웹 ACL). CloudFront·ALB·API Gateway·AppSync·Cognito 사용자 풀에만(NLB·EC2 X). SQL 인젝션·XSS, IP 세트, 지리적 일치(국가), 속도 기반 규칙(IP별 요청 수), 관리형 규칙
+- 웹 ACL vs NACL: 웹 ACL = WAF, HTTP 내용·국가·속도 / NACL = 서브넷, IP·포트만, 규칙 수 적음. SQL 인젝션·국가·속도가 나오면 NACL·SG 보기는 지움
+- Network Firewall = VPC 전체 트래픽 양방향 검사, IDS/IPS, 아웃바운드 도메인 필터링
+- Firewall Manager = Organizations 여러 계정에 WAF·Shield Advanced·SG·Network Firewall 정책 일괄 + 새 리소스 자동 (SCP는 API 거부만, WAF를 붙여 주지 못함)
+- GuardDuty = 위협 탐지, 에이전트 X(CloudTrail·VPC 흐름 로그·DNS 로그 분석). 악성 IP·채굴 통신, 낯선 나라 루트 로그인. 자동 대응 = GuardDuty → EventBridge → Lambda
+- Inspector = 취약점(CVE·패치·네트워크 노출), EC2(SSM 에이전트)·ECR 이미지·Lambda
+- Macie = S3 객체 안 개인정보(PII), S3 전용 / Detective = 사고 근본 원인 조사(그래프) / Security Hub = 보안 결과 통합 대시보드·모범 사례 점수
+- CloudFront 앞단: OAC(+버킷 정책) = S3 직접 접근 차단, 지리적 제한 = 국가 차단, CloudFront에 WAF·Shield Advanced
+- NLB(L4) = TCP/UDP, 초저지연, AZ별 고정 IP, WAF 불가 / AppSync = 관리형 GraphQL API(+실시간 구독)
+
 관련 오답: [NAT 게이트웨이는 퍼블릭 서브넷에](../wrong-answers/2026-12-08-d1-nat-in-public-subnet.md), [내가 걸면 아웃바운드: EC2 → 외부 API 443](../wrong-answers/2026-12-10-d1-sg-outbound-direction.md), [게이트웨이 엔드포인트는 S3·DynamoDB만, 나머지는 인터페이스](../wrong-answers/2026-12-17-d1-interface-vs-gateway-endpoint.md)
 
 ---

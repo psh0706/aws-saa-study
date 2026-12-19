@@ -18,7 +18,7 @@
 ## 1. 고성능·확장형 스토리지
 
 > 시험 가이드 Task 3.1: Determine high-performing and/or scalable storage solutions
-> 다루는 회차: #4
+> 다루는 회차: #4, #7(마이그레이션)
 
 **시험 가이드 키워드**: S3(멀티파트 업로드, Transfer Acceleration), EBS 볼륨 유형(gp3, io2), EFS, FSx(Windows, Lustre), 인스턴스 스토어
 
@@ -51,6 +51,16 @@
 - **DataSync** = 온라인 대량 이전·주기 동기화(에이전트, NFS/SMB/HDFS → S3·EFS·FSx, 변경분만, 암호화·무결성 검증, 스케줄). 반복 동기화는 무조건 이것
 - **Transfer Family** = 관리형 SFTP/FTPS/FTP 입구, 뒤는 S3·EFS. 저장소가 아니라 접수 창구(파트너 SFTP 업로드)
 - Snow Family = 네트워크가 없거나 너무 느릴 때의 일회성 오프라인 이전(배송 며칠) → #7
+
+**#7: 마이그레이션**
+- 7R: Rehost(그대로, MGN) / Replatform(일부 관리형: MySQL → RDS) / Refactor(재설계) / Repurchase(SaaS) / Relocate(VMware Cloud on AWS) / Retain / Retire
+- 파악 = Application Discovery Service(사양·사용률·서버 간 의존성), 추적 = Migration Hub
+- 서버 그대로 = MGN(디스크 지속 복제 → 테스트 → 컷오버). 원리는 DRS와 같음(이전 = MGN, 재해 대비 = DRS)
+- DB = DMS(전체 로드 + CDC로 중단 최소), 엔진이 다르면 SCT(스키마·프로시저 변환) + DMS
+- 파일 온라인·반복 동기화 = DataSync / 수십~수백 TB·회선 느림 = Snowball Edge(Storage Optimized = 이전, Compute Optimized = 현장 처리). 1Gbps 100%로 100TB ≈ 9~10일
+- SFTP·FTPS·FTP 창구 → S3·EFS = Transfer Family / 먼 사용자의 S3 업로드 가속 = S3 Transfer Acceleration(엣지 → 백본). 다운로드 가속은 CloudFront
+- Direct Connect = 지속 대량 전송, 개통 수 주~수 개월이라 급한 일회성 이전엔 오답
+- S3 = 객체 저장소(HTTP API, 무제한, 11 nines). 일부 읽기(Range GET)는 되지만 일부 수정은 불가(통째 교체). 마운트·공유 편집 = EFS·FSx
 
 관련 오답: [EBS를 다른 AZ로 = 스냅샷 (Multi-Attach는 같은 AZ만)](../wrong-answers/2026-12-12-d3-ebs-multi-attach-same-az.md), [iSCSI = Volume Gateway, 전체 로컬 = 저장 모드](../wrong-answers/2026-12-12-d3-volume-gateway-iscsi.md), [매일 반복 동기화 = DataSync (Snowball은 일회성 오프라인)](../wrong-answers/2026-12-12-d3-datasync-vs-snowball.md)
 

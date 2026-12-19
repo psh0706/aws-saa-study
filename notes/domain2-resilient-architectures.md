@@ -84,6 +84,15 @@
 - Aurora Global Database = 리전 DR(RPO 약 1초, RTO 약 1분), 쓰기는 기본 리전 1곳 / DynamoDB Global Tables = 모든 리전 쓰기(멀티 액티브)
 - DynamoDB·ElastiCache Redis도 Multi-AZ(Redis는 복제본 + 자동 장애 조치, Memcached는 없음)
 
+**#7: DR 4가지 전략**
+- RPO = 잃어도 되는 데이터(마지막 복구 시점 ~ 사고 사이 간격) / RTO = 멈춰 있어도 되는 시간. 짧을수록 더 자주 복사·더 많이 켜 둬야 해서 비쌈 (RPO는 보존 기간이 아니라 백업 간격)
+- 백업 및 복원(수 시간, 최저가): 백업만 다른 리전에, 장애 시 IaC로 재구성
+- 파일럿 라이트(수십 분): DB 등 핵심만 DR 리전에서 실행·복제, 앱 서버는 꺼짐(AMI) → 장애 시 승격 + 기동
+- 웜 스탠바이(수 분): 전체를 축소 크기로 항상 실행 → 장애 시 확장만
+- 다중 사이트 액티브-액티브(거의 0, 최고가): 여러 리전 실제 크기 동시 서비스
+- 고르는 법: RTO·RPO를 만족하는 것 중 가장 싼 것
+- 도구: Route 53 장애 조치 + 상태 확인, Aurora Global Database, RDS 교차 리전 복제본, DynamoDB Global Tables, S3 CRR, AWS Backup(중앙 정책, 교차 리전·계정 복사, Vault Lock = 루트도 삭제 불가), Elastic Disaster Recovery(DRS: 온프레미스·타 클라우드 서버를 블록 단위 지속 복제, RPO 초·RTO 분)
+
 관련 오답: 없음
 
 ---

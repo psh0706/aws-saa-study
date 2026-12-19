@@ -10,4 +10,4 @@
 | #4 | [s04-s3-ebs-efs-fsx.md](s04-s3-ebs-efs-fsx.md) |
 | #5 | [s05-rds-aurora-dynamodb-elasticache.md](s05-rds-aurora-dynamodb-elasticache.md) |
 | #6 | [s06-messaging-serverless-kms.md](s06-messaging-serverless-kms.md) |
-| #7 | 보안·DR·마이그레이션·비용 (예정) |
+| #7 | [s07-security-dr-migration-cost.md](s07-security-dr-migration-cost.md) |
