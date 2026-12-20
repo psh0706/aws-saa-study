@@ -1,5 +1,19 @@
 # AWS Certified Solutions Architect – Associate (SAA-C03) 공부 기록
 
+## 🎉 합격 (2026-12-20)
+
+<p align="center">
+  <a href="https://www.credly.com/badges/5658f061-225a-40e5-9523-0c6db778f324/public_url"><img src="certification/aws-certified-solutions-architect-associate-badge.png" alt="AWS Certified Solutions Architect – Associate 배지" width="160"></a>
+</p>
+
+| 항목 | 결과 |
+|---|---|
+| 시험 | AWS Certified Solutions Architect – Associate (SAA-C03) |
+| 응시일 | 2026-12-20 |
+| 인증서 | [certification/AWS-Certified-Solutions-Architect-Associate-certificate.pdf](certification/AWS-Certified-Solutions-Architect-Associate-certificate.pdf) |
+| 유효 기간 | 2026-12-20 ~ 2029-12-20 |
+| Credly 배지 | [Credly에서 검증하기](https://www.credly.com/badges/5658f061-225a-40e5-9523-0c6db778f324/public_url) |
+
 - 시험일: **2026-12-20 (일)** (한국어 응시)
 - 기간: 2026-12-07 ~ 12-19, 8회, 월·화·목·토 3시간
 - 회차 구성: 매 회차 = **개념 설명 + 개념확인문제 + 실전문제** 세트, 모의고사 회차는 문제만
@@ -53,4 +67,4 @@ aws-saa-study/
 | #5 | 12/14 (월)~12/16 (수) | RDS·Aurora·DynamoDB·ElastiCache | ☑ [기록](daily/2026-12-14-s05.md) |
 | #6 | 12/16 (수)~12/17 (목) | SQS·SNS·Lambda·API Gateway·KMS | ☑ [기록](daily/2026-12-15-s06.md) |
 | #7 | 12/19 (토) | 보안·DR·마이그레이션·비용 | ☑ [기록](daily/2026-12-17-s07.md) |
-| #8 | 12/19 (토) | 모의고사 65문항 + 약점 재시험 | ☐ [기록](daily/2026-12-19-s08.md) |
+| #8 | 12/19 (토) | 모의고사 65문항 + 약점 재시험 | ☑ [기록](daily/2026-12-19-s08.md) |
